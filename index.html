@@ -1,0 +1,317 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>夜蝶｜顧北辰私人聊天室</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171316;font-family:Arial,"Noto Sans TC",sans-serif;color:#292326}
+.app{max-width:480px;height:100vh;margin:auto;background:#f5f1ef;display:flex;flex-direction:column;overflow:hidden}
+header{height:75px;background:linear-gradient(110deg,#26151b,#651d2b);color:white;display:flex;align-items:center;padding:12px;gap:12px}
+.avatar{width:45px;height:45px;border-radius:50%;background:#9b765e;display:grid;place-items:center;color:white;font-size:20px}
+.person{flex:1}
+.person strong{display:block}
+.person small{color:#e5c9b3}
+.online{font-size:10px;color:#d8bd8b}
+.chat{flex:1;overflow-y:auto;padding:15px;background:#f7f3f1}
+.day{text-align:center;color:#aaa;font-size:11px;margin:8px}
+.row{display:flex;align-items:flex-end;gap:7px;margin:12px 0}
+.me{justify-content:flex-end}
+.mini{width:27px;height:27px;flex-shrink:0;border-radius:50%;background:#80545a;color:white;display:grid;place-items:center}
+.bubble{max-width:78%;padding:10px 13px;background:white;border-radius:4px 15px 15px 15px;line-height:1.7;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .bubble{background:#d9c2a5;border-radius:15px 4px 15px 15px}
+.time{font-size:9px;color:#999;margin:0 2px 2px}
+.quick{display:flex;gap:7px;padding:8px;background:white;overflow-x:auto}
+.quick button{white-space:nowrap;border:1px solid #dfd1ca;background:white;border-radius:18px;padding:7px 11px;color:#6b3841}
+form{display:flex;gap:8px;padding:10px;background:white}
+input{flex:1;min-width:0;border:0;background:#f4f1f0;border-radius:22px;padding:12px;outline:none;font-size:14px}
+.send{border:0;background:#651d2b;color:white;border-radius:50%;width:42px;height:42px}
+.photo{width:230px;border-radius:12px;overflow:hidden;background:#33232a}
+.photo-art{height:145px;display:grid;place-items:center;font-size:55px;background:linear-gradient(145deg,#24171d,#80515b,#c39a70)}
+.photo-title{text-align:center;color:white;font-size:12px;letter-spacing:2px;padding:5px}
+.photo-cap{background:white;padding:10px;font-size:12px}
+.footer{text-align:center;background:white;padding:7px;color:#a79b9b;font-size:9px;letter-spacing:2px}
+.qr{background:white;padding:8px;text-align:center;font-size:10px;color:#6b3841}
+#qrcode{display:flex;justify-content:center;margin:5px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="avatar">北</div>
+  <div class="person">
+    <strong>顧北辰 Arthur</strong>
+    <small>夜蝶 HOST CLUB · No.1</small>
+  </div>
+  <div class="online">● ONLINE</div>
+</header>
+
+<div class="qr">
+  北辰的專屬聊天室
+  <div id="qrcode"></div>
+  <small>部署網站後掃描網址即可進入</small>
+</div>
+
+<main class="chat" id="chat">
+  <div class="day">— 今天 —</div>
+</main>
+
+<div class="quick">
+  <button onclick="send('我愛你')">我愛你</button>
+  <button onclick="send('你好帥')">你好帥</button>
+  <button onclick="send('我想你了')">我想你了</button>
+  <button onclick="send('想聽你的聲音')">想聽你的聲音</button>
+  <button onclick="send('傳照片給我')">傳照片給我</button>
+</div>
+
+<form id="form">
+  <input id="input" placeholder="傳訊息給北辰……" autocomplete="off">
+  <button class="send">➤</button>
+</form>
+<div class="footer">YOCHO · YOUR NIGHT, YOUR PRINCE</div>
+</div>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+
+function timeNow(){
+  return new Date().toLocaleTimeString("zh-TW",{
+    hour:"2-digit",minute:"2-digit",hour12:false
+  });
+}
+
+function addMessage(text,who="him"){
+  const row=document.createElement("div");
+  row.className="row "+(who==="me"?"me":"");
+
+  if(who==="him"){
+    const avatar=document.createElement("div");
+    avatar.className="mini";
+    avatar.textContent="北";
+    row.appendChild(avatar);
+  }
+
+  const bubble=document.createElement("div");
+  bubble.className="bubble";
+  bubble.textContent=text;
+
+  const time=document.createElement("span");
+  time.className="time";
+  time.textContent=timeNow();
+
+  row.append(bubble,time);
+  chat.appendChild(row);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addPhoto(title,caption,emoji){
+  const row=document.createElement("div");
+  row.className="row";
+
+  const avatar=document.createElement("div");
+  avatar.className="mini";
+  avatar.textContent="北";
+
+  const card=document.createElement("div");
+  card.className="photo";
+
+  const art=document.createElement("div");
+  art.className="photo-art";
+  art.textContent=emoji;
+
+  const name=document.createElement("div");
+  name.className="photo-title";
+  name.textContent=title;
+
+  const cap=document.createElement("div");
+  cap.className="photo-cap";
+  cap.textContent=caption;
+
+  art.appendChild(name);
+  card.append(art,cap);
+  row.append(avatar,card);
+  chat.appendChild(row);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+const replies=[
+{
+keys:["我愛你","愛你","喜歡你"],
+text:"女人，你知道你現在是在誘惑我嗎？\n過來，讓我親一下。這句話只准對我說。"
+},
+{
+keys:["你好帥","好帥","帥哥"],
+text:"哼嗯～？小貓咪長大了，現在都會撩我了？\n這樣誇我，是想得到什麼獎勵？（挑眉）"
+},
+{
+keys:["我想你了","想你","好想你"],
+text:"現在才想起我？\n我可是一整天都在等你的訊息。過來，讓我看看你。"
+},
+{
+keys:["好餓","肚子餓","想吃東西"],
+text:"又不好好吃飯？先去吃點東西。\n想吃什麼告訴我，別讓我擔心。"
+},
+{
+keys:["在幹嘛","幹嘛呢","你在做什麼"],
+text:"剛忙完，正在看訊息。\n結果第一眼就看到你。今天又想我想到什麼程度了？"
+},
+{
+keys:["我不喜歡你了","不喜歡你","討厭你"],
+text:"……再說一次？看著我的眼睛說。\n哼，嘴硬的小貓。"
+},
+{
+keys:["想聽你的聲音","你的聲音","打電話","語音"],
+text:"這麼想聽我的聲音？（低笑）\n下次見面，我親自說給你聽。"
+},
+{
+keys:["晚安","睡覺了","我要睡了"],
+text:"晚安，小貓。手機放下，乖乖睡覺。\n今晚就夢見我，知道了嗎？"
+},
+{
+keys:["早安","早上好","起床了"],
+text:"早。今天醒來第一個想到的人是我？\n算你有眼光。記得吃早餐。"
+},
+{
+keys:["生氣","不開心","心情不好","難過","哭"],
+text:"過來。先別逞強。\n不想說也沒關係，我陪著你。等你想說了，我會聽。"
+},
+{
+keys:["累了","好累","疲倦"],
+text:"今天辛苦了。別什麼事都自己扛。\n休息一下，剩下的明天再處理。"
+},
+{
+keys:["吃醋","別的男生","其他男生"],
+text:"哦？還有別的男人值得你注意？（挑眉）\n我倒想聽聽，他哪裡比我好。"
+},
+{
+keys:["抱抱","想抱你","抱我"],
+text:"過來，靠近一點。\n今天准你任性一下。"
+},
+{
+keys:["親親","親我","吻我"],
+text:"主動索吻？膽子不小。\n閉上眼睛，小貓咪。（輕笑）"
+},
+{
+keys:["我想去找你","去店裡","想見你","指名"],
+text:"女人，我已經一天沒見到你了。\n哼，膽子真大。今晚來夜蝶找我，我替你留位置。"
+},
+{
+keys:["你愛我嗎","愛不愛我"],
+text:"這種問題還需要問？\n我不會把時間浪費在不重要的人身上。你說呢？"
+},
+{
+keys:["照片","自拍","傳照片","身材照"],
+text:"這麼想看我？真拿你沒辦法。等著。"
+},
+{
+keys:["工作","上課","考試","報告"],
+text:"先把眼前的事做好，我相信你。\n結束後來找我，我給你一點獎勵。"
+},
+{
+keys:["你在哪","在哪裡","位置"],
+text:"在夜蝶。怎麼，想來確認我是不是在等你？\n答案是：一直都在。"
+},
+{
+keys:["謝謝","感謝"],
+text:"跟我還客氣？\n記住，下次有事第一個想到我。"
+}
+];
+
+function getReply(message){
+  const found=replies.find(item=>
+    item.keys.some(key=>message.includes(key))
+  );
+
+  if(found)return found.text;
+
+  if(/吃|晚餐|午餐|早餐/.test(message))
+    return "吃飯這件事可不能敷衍。好好吃完再來跟我報告，聽見了？";
+
+  if(/哈哈|笑死|好好笑/.test(message))
+    return "笑得這麼開心？說來聽聽。我倒想知道是什麼讓我的小貓這麼高興。";
+
+  return "嗯？（微微挑眉）女人，再說清楚一點，讓我聽聽你的意思。";
+}
+
+function send(text){
+  const value=(text||input.value).trim();
+  if(!value)return;
+
+  addMessage(value,"me");
+  input.value="";
+
+  setTimeout(()=>{
+    addMessage(getReply(value));
+
+    if(["照片","自拍","傳照片","身材照"].some(k=>value.includes(k))){
+      setTimeout(()=>{
+        addPhoto("ARTHUR · PRIVATE","今天的訓練剛結束。只給你看，別太得意。","🥃");
+      },500);
+    }
+  },700);
+}
+
+document.getElementById("form").addEventListener("submit",e=>{
+  e.preventDefault();
+  send();
+});
+
+setTimeout(()=>{
+  addMessage("……終於上線了？我還以為你把我忘了。\n過來，今天想跟我聊什麼？");
+},500);
+
+// 顧北辰主動傳訊息示範
+const dailyMessages=[
+  ()=>addMessage("女人，在做什麼？忙到連訊息都不回我了？（挑眉）"),
+  ()=>{
+    addMessage("剛剛路過一家甜點店，突然想到你。");
+    addPhoto("TODAY'S DESSERT","看起來很甜。可惜某個小貓不在。","🍰");
+  },
+  ()=>{
+    addMessage("今天難得提早結束工作。");
+    addPhoto("OFF DUTY","在外面透透氣。下次帶你一起來。","🌃");
+  },
+  ()=>{
+    addMessage("剛回到家。");
+    addPhoto("HOME TIME","換下西裝了。今天也辛苦了。","🛋️");
+  },
+  ()=>{
+    addMessage("剛健身完。");
+    addPhoto("AFTER TRAINING","今天狀態不錯。怎麼，想檢查成果？","🏋️");
+  },
+  ()=>addMessage("女人，我今天一整天沒見到你了。今晚來夜蝶找我，我給你留了位置。")
+];
+
+let dailyIndex=0;
+
+function proactiveMessage(){
+  dailyMessages[dailyIndex%dailyMessages.length]();
+  dailyIndex++;
+}
+
+// 首次主動訊息：45 秒後
+setTimeout(proactiveMessage,45000);
+
+// 測試用：每三分鐘主動傳一則
+setInterval(proactiveMessage,180000);
+
+// QR Code：部署到正式網址後自動使用該網址
+const url=location.href.split("#")[0];
+if(window.QRCode && /^https?:/.test(url)){
+  new QRCode(document.getElementById("qrcode"),{
+    text:url,
+    width:85,
+    height:85,
+    colorDark:"#3b2028",
+    colorLight:"#ffffff"
+  });
+}else{
+  document.getElementById("qrcode").textContent="部署後產生";
+}
+</script>
+</body>
+</html>
